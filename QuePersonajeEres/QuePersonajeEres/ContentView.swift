@@ -1,20 +1,15 @@
 import SwiftUI
 
 struct ContentView: View {
-    // Estado para controlar el índice de la pregunta actual
     @State private var indicePregunta: Int = 0
-    // Estado para acumular el puntaje total
     @State private var puntajeTotal: Int = 0
-    // Estado para saber si el cuestionario ha terminado
     @State private var cuestionarioTerminado: Bool = false
-    // Estado para guardar el personaje resultante
     @State private var personajeResultado: Personaje? = nil
 
     var body: some View {
         NavigationStack {
             VStack {
                 if cuestionarioTerminado {
-                    // Vista de Resultado Final
                     if let personaje = personajeResultado {
                         VStack(spacing: 20) {
                             Text("¡Tu personaje es!")
@@ -40,11 +35,9 @@ struct ContentView: View {
                         .padding()
                     }
                 } else {
-                    // Vista del Cuestionario
                     let preguntaActual = preguntas[indicePregunta]
                     
                     VStack(alignment: .leading, spacing: 20) {
-                        // Barra de progreso
                         ProgressView(value: Double(indicePregunta + 1), total: Double(preguntas.count))
                             .padding(.bottom)
                         
@@ -53,7 +46,6 @@ struct ContentView: View {
                             .fontWeight(.semibold)
                             .padding(.bottom)
                         
-                        // Lista de opciones
                         ForEach(0..<preguntaActual.opciones.count, id: \.self) { index in
                             Button(action: {
                                 seleccionarRespuesta(puntaje: preguntaActual.puntajes[index])
@@ -85,16 +77,12 @@ struct ContentView: View {
         }
     }
     
-    // Función que se ejecuta al seleccionar una respuesta
     func seleccionarRespuesta(puntaje: Int) {
-        // Acumulamos el puntaje
         puntajeTotal += puntaje
         
-        // Avanzamos a la siguiente pregunta
         if indicePregunta < preguntas.count - 1 {
             indicePregunta += 1
         } else {
-            // Si era la última pregunta, calculamos el resultado
             calcularResultado()
             cuestionarioTerminado = true
         }
@@ -102,11 +90,9 @@ struct ContentView: View {
     
     // Función para determinar el personaje basado en el puntaje total
     func calcularResultado() {
-        // Lógica simple de puntaje:
         // Puntaje alto (12-15) -> Aventurero
         // Puntaje medio (8-11) -> Pensador
         // Puntaje bajo (5-7) -> Compañero
-        // (Los rangos pueden ajustarse según la cantidad de preguntas y opciones)
         if puntajeTotal >= 12 {
             personajeResultado = personajes["Aventurero"]
         } else if puntajeTotal >= 8 {
@@ -116,7 +102,6 @@ struct ContentView: View {
         }
     }
     
-    // Función para reiniciar el cuestionario
     func reiniciarCuestionario() {
         indicePregunta = 0
         puntajeTotal = 0
