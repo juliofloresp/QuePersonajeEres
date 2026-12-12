@@ -2,26 +2,29 @@ import SwiftUI
 
 struct ContentView: View {
     @State private var indicePregunta: Int = 0
-    @State private var puntajeTotal: Int = 0
+    @State private var puntajes: [String: Int] = ["Alegria": 0, "Tristeza": 0, "Ira": 0, "Miedo": 0]
     @State private var cuestionarioTerminado: Bool = false
-    @State private var personajeResultado: Personaje? = nil
+    @State private var emocionResultado: Emocion? = nil
 
     var body: some View {
         NavigationStack {
             VStack {
                 if cuestionarioTerminado {
-                    if let personaje = personajeResultado {
+                    if let emocion = emocionResultado {
                         VStack(spacing: 20) {
-                            Text("¡Tu personaje es!")
-                                .font(.title)
+                            Text("¡Tu emoción dominante es!")
+                                .font(.title2)
                                 .fontWeight(.bold)
                             
-                            Text(personaje.nombre)
+                            Text(emocion.nombre)
                                 .font(.largeTitle)
-                                .foregroundColor(.blue)
+                                .foregroundColor(colorParaEmocion(emocion.color))
                                 .fontWeight(.heavy)
+                                .padding()
+                                .background(colorParaEmocion(emocion.color).opacity(0.2))
+                                .cornerRadius(15)
                             
-                            Text(personaje.descripcion)
+                            Text(emocion.descripcion)
                                 .font(.body)
                                 .multilineTextAlignment(.center)
                                 .padding()
@@ -30,6 +33,7 @@ struct ContentView: View {
                                 reiniciarCuestionario()
                             }
                             .buttonStyle(.borderedProminent)
+                            .tint(colorParaEmocion(emocion.color))
                             .padding(.top)
                         }
                         .padding()
@@ -37,18 +41,20 @@ struct ContentView: View {
                 } else {
                     let preguntaActual = preguntas[indicePregunta]
                     
-                    VStack(alignment: .leading, spacing: 20) {
+                    VStack(alignment: .leading, spacing: 15) {
                         ProgressView(value: Double(indicePregunta + 1), total: Double(preguntas.count))
                             .padding(.bottom)
+                            .tint(.blue)
                         
                         Text(preguntaActual.texto)
-                            .font(.title2)
+                            .font(.title3)
                             .fontWeight(.semibold)
                             .padding(.bottom)
+                            .fixedSize(horizontal: false, vertical: true)
                         
                         ForEach(0..<preguntaActual.opciones.count, id: \.self) { index in
                             Button(action: {
-                                seleccionarRespuesta(puntaje: preguntaActual.puntajes[index])
+                                seleccionarRespuesta(diccionarioPuntos: preguntaActual.puntosEmocion[index])
                             }) {
                                 HStack {
                                     Text(preguntaActual.opciones[index])
@@ -77,8 +83,10 @@ struct ContentView: View {
         }
     }
     
-    func seleccionarRespuesta(puntaje: Int) {
-        puntajeTotal += puntaje
+    func seleccionarRespuesta(diccionarioPuntos: [String: Int]) {
+        for (emocion, puntos) in diccionarioPuntos {
+            puntajes[emocion, default: 0] += puntos
+        }
         
         if indicePregunta < preguntas.count - 1 {
             indicePregunta += 1
@@ -88,25 +96,28 @@ struct ContentView: View {
         }
     }
     
-    // Función para determinar el personaje basado en el puntaje total
+    // Función para determinar la emoción con más puntos
     func calcularResultado() {
-        // Puntaje alto (12-15) -> Aventurero
-        // Puntaje medio (8-11) -> Pensador
-        // Puntaje bajo (5-7) -> Compañero
-        if puntajeTotal >= 12 {
-            personajeResultado = personajes["Aventurero"]
-        } else if puntajeTotal >= 8 {
-            personajeResultado = personajes["Pensador"]
-        } else {
-            personajeResultado = personajes["Compañero"]
+        if let emocionGanadora = puntajes.max(by: { $0.value < $1.value })?.key {
+            emocionResultado = emociones[emocionGanadora]
         }
     }
     
     func reiniciarCuestionario() {
         indicePregunta = 0
-        puntajeTotal = 0
+        puntajes = ["Alegria": 0, "Tristeza": 0, "Ira": 0, "Miedo": 0]
         cuestionarioTerminado = false
-        personajeResultado = nil
+        emocionResultado = nil
+    }
+    
+    func colorParaEmocion(_ nombreColor: String) -> Color {
+        switch nombreColor {
+        case "Amarillo": return .yellow
+        case "Azul": return .blue
+        case "Rojo": return .red
+        case "Morado": return .purple
+        default: return .gray
+        }
     }
 }
 
